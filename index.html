@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>RL Exam — 100 Questions</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:        #f3eeff;
+    --page-bg:   #ece4ff;
+    --white:     #ffffff;
+    --purple:    #7c3aed;
+    --purple-md: #9f67f5;
+    --purple-lt: #c4a8fb;
+    --purple-xl: #ede5ff;
+    --lavender:  #ddd0fd;
+    --text-dark: #2e1b5e;
+    --text-mid:  #6b4fa8;
+    --text-soft: #a08cc8;
+    --correct:   #22c55e;
+    --correct-bg:#dcfce7;
+    --wrong:     #ef4444;
+    --wrong-bg:  #fee2e2;
+    --radius:    16px;
+    --shadow:    0 4px 24px rgba(124,58,237,.13);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--page-bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 64px;
+    background-image: radial-gradient(ellipse 70% 60% at 50% 0%, #dcc9ff 0%, transparent 70%);
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+    animation: fadeDown .5s ease both;
+  }
+  .header-chip {
+    display: inline-block;
+    background: var(--purple);
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  header h1 {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.2;
+  }
+  header h1 span { color: var(--purple); }
+  header p {
+    color: var(--text-soft);
+    font-size: .85rem;
+    margin-top: 5px;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    width: 100%;
+    max-width: 680px;
+    margin-bottom: 20px;
+    animation: fadeDown .6s ease both;
+  }
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .progress-row span {
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--text-mid);
+  }
+  .progress-bar {
+    height: 8px;
+    background: var(--lavender);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), var(--purple-md));
+    border-radius: 999px;
+    transition: width .45s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* Card */
+  .card {
+    width: 100%;
+    max-width: 680px;
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 32px 32px 28px;
+    box-shadow: var(--shadow);
+    border: 1.5px solid #e8d9ff;
+    animation: cardIn .4s cubic-bezier(.22,.61,.36,1) both;
+  }
+
+  .part-label {
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--purple);
+    background: var(--purple-xl);
+    display: inline-block;
+    padding: 3px 11px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+  }
+
+  .q-meta {
+    font-size: .78rem;
+    color: var(--text-soft);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .q-text {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    line-height: 1.55;
+    margin-bottom: 24px;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 16px;
+    border: 2px solid #ede5ff;
+    border-radius: 12px;
+    background: #faf7ff;
+    cursor: pointer;
+    transition: border-color .18s, background .18s, transform .15s, box-shadow .18s;
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    line-height: 1.4;
+  }
+  .option:hover:not(.locked) {
+    border-color: var(--purple-lt);
+    background: var(--purple-xl);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(124,58,237,.12);
+  }
+
+  .opt-ltr {
+    min-width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: .8rem;
+    background: var(--lavender);
+    color: var(--purple);
+    flex-shrink: 0;
+    transition: background .18s, color .18s;
+  }
+
+  .option.correct {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+  }
+  .option.correct .opt-ltr {
+    background: var(--correct);
+    color: #fff;
+  }
+  .option.wrong {
+    border-color: var(--wrong);
+    background: var(--wrong-bg);
+  }
+  .option.wrong .opt-ltr {
+    background: var(--wrong);
+    color: #fff;
+  }
+  .option.reveal {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+  }
+  .option.reveal .opt-ltr {
+    background: var(--correct);
+    color: #fff;
+  }
+  .option.locked { cursor: default; transform: none !important; box-shadow: none !important; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 14px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: .88rem;
+    font-weight: 700;
+    display: none;
+    align-items: center;
+    gap: 9px;
+    animation: fadeUp .25s ease both;
+  }
+  .feedback.show { display: flex; }
+  .feedback.ok  { background: var(--correct-bg); color: #166534; border: 1.5px solid #86efac; }
+  .feedback.err { background: var(--wrong-bg);   color: #991b1b; border: 1.5px solid #fca5a5; }
+
+  /* Nav */
+  .nav {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+  }
+  .score-live {
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--text-mid);
+    background: var(--white);
+    border: 1.5px solid var(--lavender);
+    border-radius: 8px;
+    padding: 7px 14px;
+  }
+  .score-live span { color: var(--purple); }
+
+  .btn-next {
+    background: var(--purple);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 30px;
+    font-family: 'Nunito', sans-serif;
+    font-size: .95rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .18s, transform .15s, box-shadow .18s;
+    box-shadow: 0 4px 16px rgba(124,58,237,.3);
+  }
+  .btn-next:hover:not(:disabled) {
+    background: #6d28d9;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(124,58,237,.4);
+  }
+  .btn-next:disabled { opacity: .35; cursor: default; transform: none; box-shadow: none; }
+
+  /* Score screen */
+  #score-screen {
+    display: none;
+    width: 100%;
+    max-width: 680px;
+    animation: cardIn .5s ease both;
+  }
+  .score-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 44px 36px 40px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    border: 1.5px solid #e8d9ff;
+  }
+
+  .trophy-icon { font-size: 3.6rem; display: block; margin-bottom: 12px; animation: popIn .5s ease .2s both; }
+
+  .score-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+  }
+  .score-sub { color: var(--text-soft); font-size: .88rem; margin-bottom: 30px; }
+
+  /* Big number */
+  .big-score {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background: var(--purple-xl);
+    border: 4px solid var(--purple-lt);
+    margin-bottom: 24px;
+  }
+  .big-score-num {
+    font-family: 'Poppins', sans-serif;
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: var(--purple);
+    line-height: 1;
+  }
+  .big-score-denom { font-size: .8rem; color: var(--text-soft); font-weight: 700; }
+
+  .grade-pill {
+    display: inline-block;
+    padding: 6px 22px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: .92rem;
+    margin-bottom: 28px;
+    color: #fff;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+    margin-bottom: 30px;
+  }
+  .stat {
+    background: var(--bg);
+    border: 1.5px solid #ede5ff;
+    border-radius: 12px;
+    padding: 16px 8px;
+  }
+  .stat-n {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    display: block;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-n.g { color: var(--correct); }
+  .stat-n.r { color: var(--wrong); }
+  .stat-n.p { color: var(--purple); }
+  .stat-lbl { font-size: .72rem; font-weight: 700; color: var(--text-soft); text-transform: uppercase; letter-spacing: .08em; }
+
+  .btn-restart {
+    background: var(--purple);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 40px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .18s, transform .15s, box-shadow .18s;
+    box-shadow: 0 4px 18px rgba(124,58,237,.3);
+  }
+  .btn-restart:hover { background: #6d28d9; transform: translateY(-2px); box-shadow: 0 6px 24px rgba(124,58,237,.4); }
+
+  /* Divider */
+  .divider { width: 48px; height: 3px; background: var(--lavender); border-radius: 99px; margin: 0 auto 28px; }
+
+  /* Animations */
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-14px); } to { opacity:1; transform:none; } }
+  @keyframes fadeUp   { from { opacity:0; transform:translateY(8px); }  to { opacity:1; transform:none; } }
+  @keyframes cardIn   { from { opacity:0; transform:translateY(20px) scale(.98); } to { opacity:1; transform:none; } }
+  @keyframes popIn    { from { opacity:0; transform:scale(.5); } to { opacity:1; transform:scale(1); } }
+
+  @media (max-width:480px) {
+    .card { padding: 22px 18px 20px; }
+    .score-card { padding: 32px 20px 28px; }
+    .q-text { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-chip">100 Questions</div>
+  <h1>Reinforcement <span>Learning</span> Exam</h1>
+  <p>Select an answer for instant feedback</p>
+</header>
+
+<div class="progress-wrap" id="progress-wrap">
+  <div class="progress-row">
+    <span id="prog-label">Question 1 of 100</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="card" id="q-card">
+  <div class="part-label" id="part-label"></div>
+  <div class="q-meta" id="q-meta"></div>
+  <div class="q-text" id="q-text"></div>
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<div class="nav" id="nav">
+  <div class="score-live">Score: <span id="live-score">0</span> / <span id="live-total">0</span></div>
+  <button class="btn-next" id="btn-next" disabled onclick="next()">Next →</button>
+</div>
+
+<!-- Score screen -->
+<div id="score-screen">
+  <div class="score-card">
+    <span class="trophy-icon" id="trophy">🎉</span>
+    <div class="score-title">Exam Complete!</div>
+    <div class="score-sub" id="score-msg">Here are your results</div>
+    <div class="divider"></div>
+
+    <div class="big-score">
+      <div class="big-score-num" id="final-num">0</div>
+      <div class="big-score-denom">out of 100</div>
+    </div>
+    <br/>
+    <div class="grade-pill" id="grade-pill">—</div>
+
+    <div class="stats-row">
+      <div class="stat">
+        <span class="stat-n g" id="s-correct">0</span>
+        <div class="stat-lbl">Correct</div>
+      </div>
+      <div class="stat">
+        <span class="stat-n r" id="s-wrong">0</span>
+        <div class="stat-lbl">Wrong</div>
+      </div>
+      <div class="stat">
+        <span class="stat-n p" id="s-pct">0%</span>
+        <div class="stat-lbl">Score</div>
+      </div>
+    </div>
+
+    <button class="btn-restart" onclick="restart()">↺ &nbsp; Restart Exam</button>
+  </div>
+</div>
+
+<script>
+const PARTS = [
+  "Part 1 — RL Fundamentals",
+  "Part 2 — Learning Paradigms",
+  "Part 3 — Multi-Armed Bandits",
+  "Part 4 — MDPs & Markov",
+  "Part 5 — RL Algorithms",
+  "Part 6 — AI, ML & Reasoning"
+];
+const RANGES = [[1,20],[21,35],[36,50],[51,70],[71,90],[91,100]];
+const L = ["A","B","C","D"];
+
+const QS = [
+  {q:"What is the primary goal of Reinforcement Learning?",o:["Classify data","Discover hidden patterns","Maximize cumulative reward","Minimize dataset size"],a:2},
+  {q:"In RL, the decision-maker is called:",o:["Environment","Agent","Dataset","Observer"],a:1},
+  {q:"The environment returns:",o:["Labels only","Rewards and next states","Features only","Predictions"],a:1},
+  {q:"Learning through trial and error is a characteristic of:",o:["Supervised Learning","Unsupervised Learning","Reinforcement Learning","Regression"],a:2},
+  {q:"A policy defines:",o:["Reward function","State transition","Mapping from states to actions","Dataset labels"],a:2},
+  {q:"The current situation of the environment is called:",o:["Reward","State","Episode","Action"],a:1},
+  {q:"A reward is:",o:["Input feature","Feedback signal","State variable","Model parameter"],a:1},
+  {q:"Which is an RL application?",o:["Clustering customers","Robot navigation","PCA","Spam classification"],a:1},
+  {q:"The strategy used by an agent is called:",o:["Value Function","Policy","Reward","State"],a:1},
+  {q:"A deterministic policy:",o:["Chooses actions randomly","Chooses the same action for a given state","Uses probabilities only","Has no actions"],a:1},
+  {q:"A stochastic policy:",o:["Always chooses one action","Chooses actions probabilistically","Ignores states","Uses labels"],a:1},
+  {q:"The value function estimates:",o:["Immediate reward only","Future cumulative reward","Dataset size","Action count"],a:1},
+  {q:"Which symbol commonly represents policy?",o:["γ","α","π","V"],a:2},
+  {q:"Which symbol represents the discount factor?",o:["α","γ","π","Q"],a:1},
+  {q:"A large γ value encourages:",o:["Short-term planning","Long-term planning","No planning","Random behavior"],a:1},
+  {q:"If γ = 0, the agent focuses on:",o:["Future rewards only","Immediate rewards only","Equal rewards","Random rewards"],a:1},
+  {q:"The total accumulated discounted reward is called:",o:["State","Return","Policy","Exploration"],a:1},
+  {q:"An RL agent improves by:",o:["Memorization","Trial and error","Labeling data","Clustering"],a:1},
+  {q:"The sequence from start until termination is:",o:["Episode","Feature","Dataset","Policy"],a:0},
+  {q:"The final state of an episode is called:",o:["Initial state","Terminal state","Reward state","Markov state"],a:1},
+  {q:"Which learning type uses labeled data?",o:["RL","Unsupervised","Supervised","Bandits"],a:2},
+  {q:"Which learning type uses unlabeled data?",o:["RL","Unsupervised","Supervised","Policy Learning"],a:1},
+  {q:"Which learning type learns from rewards?",o:["Supervised","Unsupervised","Reinforcement","Regression"],a:2},
+  {q:"Predicting house prices is:",o:["RL","Supervised Learning","Clustering","MDP"],a:1},
+  {q:"Customer segmentation is:",o:["RL","Classification","Unsupervised Learning","Q-learning"],a:2},
+  {q:"AlphaGo mainly uses:",o:["Supervised Learning only","RL","PCA","K-Means"],a:1},
+  {q:"RL feedback is usually:",o:["Immediate labels","Delayed rewards","No feedback","Human annotations"],a:1},
+  {q:"Which learning paradigm is generally hardest?",o:["Supervised","Unsupervised","Reinforcement","Regression"],a:2},
+  {q:"Movie recommendation based on user engagement can use:",o:["RL","PCA","SVM","KNN"],a:0},
+  {q:"Self-driving cars use RL for:",o:["Sequential decisions","Clustering images","Data cleaning","Compression"],a:0},
+  {q:"Supervised learning requires:",o:["Rewards","Labels","States","Policies"],a:1},
+  {q:"Unsupervised learning mainly discovers:",o:["Labels","Rewards","Hidden patterns","Policies"],a:2},
+  {q:"Which learns from interaction?",o:["RL","PCA","Clustering","Regression"],a:0},
+  {q:"Which is not a learning paradigm?",o:["Supervised","Unsupervised","Reinforcement","Firewall"],a:3},
+  {q:"Game playing is commonly associated with:",o:["RL","Clustering","PCA","Regression"],a:0},
+  {q:"A Multi-Armed Bandit is primarily concerned with:",o:["Classification","Exploration vs Exploitation","Clustering","Regression"],a:1},
+  {q:"Bandit problems are:",o:["Stateful","Stateless","Supervised","Deterministic"],a:1},
+  {q:"Choosing the best-known action is:",o:["Exploration","Exploitation","Regression","Evaluation"],a:1},
+  {q:"Trying a new action is:",o:["Exploitation","Exploration","Overfitting","Planning"],a:1},
+  {q:"In ε-greedy, ε controls:",o:["Reward","Exploration rate","State count","Episode length"],a:1},
+  {q:"With ε=0.1, exploration occurs:",o:["1%","10%","50%","90%"],a:1},
+  {q:"The sample-average method estimates:",o:["Policy","Action values","States","Episodes"],a:1},
+  {q:"Q(a) represents:",o:["State value","Expected reward of action a","Dataset size","Discount factor"],a:1},
+  {q:"Optimistic initial values encourage:",o:["Less exploration","Early exploration","No exploration","Supervised learning"],a:1},
+  {q:"UCB stands for:",o:["Upper Confidence Bound","Universal Control Bandit","Utility Confidence Base","Uniform Confidence Band"],a:0},
+  {q:"UCB balances:",o:["Classification and regression","Value and uncertainty","Labels and features","Data and models"],a:1},
+  {q:"Online advertising is a common application of:",o:["Bandits","PCA","CNNs","SVMs"],a:0},
+  {q:"Bandit rewards are usually:",o:["Deterministic","Stochastic","Fixed","Zero"],a:1},
+  {q:"Too much exploration may lead to:",o:["Missed opportunities","Wasted opportunities","Perfect performance","No learning"],a:1},
+  {q:"Too much exploitation may lead to:",o:["Optimal learning always","Missing better actions","Infinite reward","Faster convergence guaranteed"],a:1},
+  {q:"MDP stands for:",o:["Markov Decision Process","Maximum Data Policy","Machine Decision Program","Model Distribution Process"],a:0},
+  {q:"An MDP is represented by:",o:["(S,A,P,R,γ)","(X,Y,Z)","(A,B,C,D)","(P,Q,R)"],a:0},
+  {q:"The Markov Property states that the future depends on:",o:["Entire history","Current state only","First state only","Reward only"],a:1},
+  {q:"P(s'|s,a) represents:",o:["Reward function","Policy","Transition probability","Value function"],a:2},
+  {q:"The reward function is commonly denoted:",o:["R","γ","π","α"],a:0},
+  {q:"A state-value function is:",o:["V(s)","Q(s,a)","π(a|s)","R(s)"],a:0},
+  {q:"The action-value function is:",o:["γ","Q(s,a)","π","α"],a:1},
+  {q:"The Bellman Equation is used for:",o:["Value estimation","Clustering","Classification","PCA"],a:0},
+  {q:"Which component affects future reward importance?",o:["α","γ","ε","V"],a:1},
+  {q:"Chess is Markov because:",o:["Board state contains necessary information","It uses labels","It is supervised","It has no states"],a:0},
+  {q:"Which is an episodic task?",o:["Traffic control","Chess","Stock market","Smart grid"],a:1},
+  {q:"Which is a continuing task?",o:["Maze game","Chess","Self-driving car","Tic-Tac-Toe"],a:2},
+  {q:"The goal of an MDP is:",o:["Maximize cumulative reward","Minimize labels","Reduce dimensions","Cluster data"],a:0},
+  {q:"A Markov Chain contains:",o:["States and transitions","Labels and features","Policies only","Rewards only"],a:0},
+  {q:"MDP extends a Markov Chain by adding:",o:["Actions and rewards","Labels","Features","Datasets"],a:0},
+  {q:"Inventory management is an example of:",o:["Sequential decision-making","Clustering","Regression","PCA"],a:0},
+  {q:"A low γ causes:",o:["Long-term planning","Short-term focus","Infinite rewards","No learning"],a:1},
+  {q:"A high γ causes:",o:["Immediate focus","Long-term planning","No planning","Random actions"],a:1},
+  {q:"Transition probabilities belong to:",o:["P","γ","α","ε"],a:0},
+  {q:"The Bellman Equation is recursive because it uses:",o:["Future state values","Labels","Datasets","Features"],a:0},
+  {q:"Q-Learning is:",o:["On-policy","Off-policy","Supervised","Unsupervised"],a:1},
+  {q:"SARSA is:",o:["Off-policy","On-policy","Clustering","Regression"],a:1},
+  {q:"Q in Q-Learning stands for:",o:["Quantity","Quality","Queue","Query"],a:1},
+  {q:"Q-Learning is:",o:["Model-free","Model-based","Supervised","Bayesian"],a:0},
+  {q:"SARSA updates using:",o:["Maximum future action","Actual chosen action","Random action","No action"],a:1},
+  {q:"Monte Carlo methods learn from:",o:["Single step only","Complete episodes","Labels","Features"],a:1},
+  {q:"TD Learning updates:",o:["After episode ends","After each step","Never","Randomly"],a:1},
+  {q:"Bootstrapping is associated with:",o:["TD Learning","K-Means","PCA","Regression"],a:0},
+  {q:"Dynamic Programming requires:",o:["Known environment model","Labels","Clusters","Features"],a:0},
+  {q:"Policy Gradient methods learn:",o:["Policies directly","Q-Tables only","Clusters","Features"],a:0},
+  {q:"Actor-Critic contains:",o:["Actor and Critic","Sender and Receiver","Teacher and Student","Agent and Environment"],a:0},
+  {q:"The Actor:",o:["Evaluates actions","Chooses actions","Stores rewards","Stores states"],a:1},
+  {q:"The Critic:",o:["Chooses actions","Evaluates actions","Labels data","Clusters data"],a:1},
+  {q:"DQN stands for:",o:["Deep Q-Network","Dynamic Q Node","Deep Quality Network","Data Query Network"],a:0},
+  {q:"Experience Replay improves:",o:["Stability","Compression","Clustering","Labeling"],a:0},
+  {q:"Target Networks are used to:",o:["Stabilize learning","Reduce states","Label data","Increase dimensions"],a:0},
+  {q:"Double DQN reduces:",o:["Underfitting","Overestimation bias","Clustering error","Label noise"],a:1},
+  {q:"PPO stands for:",o:["Proximal Policy Optimization","Policy Process Optimization","Parallel Policy Operator","Predictive Policy Optimization"],a:0},
+  {q:"DDPG is mainly used for:",o:["Continuous control","Clustering","Classification","Regression"],a:0},
+  {q:"Deep RL uses:",o:["Neural networks","Decision tables only","Labels only","Rules only"],a:0},
+  {q:"Who proposed the Turing Test?",o:["John McCarthy","Alan Turing","Marvin Minsky","Claude Shannon"],a:1},
+  {q:"The Dartmouth Conference took place in:",o:["1940","1956","1980","2000"],a:1},
+  {q:"Which program simulated conversations?",o:["ELIZA","AlphaGo","DQN","PPO"],a:0},
+  {q:"Machine Learning is a subset of:",o:["RL","AI","NLP","Robotics"],a:1},
+  {q:"Deep Learning uses:",o:["Decision Trees","Neural Networks","Rule Systems","Clustering"],a:1},
+  {q:"Overfitting means:",o:["Poor training performance","Memorizing training data too closely","No learning","Random learning"],a:1},
+  {q:"K-Means is used for:",o:["Classification","Clustering","RL","Regression"],a:1},
+  {q:"Deduction goes from:",o:["Specific to General","General to Specific","Observation to Hypothesis","Random to Specific"],a:1},
+  {q:"Induction goes from:",o:["General to Specific","Specific to General","State to Action","Action to Reward"],a:1},
+  {q:"Abduction means:",o:["Best explanation for an observation","Guaranteed conclusion","Random reasoning","Supervised learning"],a:0}
+];
+
+let cur = 0, score = 0, answered = false;
+
+function getPart(i) {
+  for (let p = 0; p < RANGES.length; p++)
+    if (i+1 >= RANGES[p][0] && i+1 <= RANGES[p][1]) return p;
+  return 0;
+}
+
+function render() {
+  answered = false;
+  const q = QS[cur];
+  const p = getPart(cur);
+
+  const pct = Math.round(cur / 100 * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = `Question ${cur+1} of 100`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+
+  document.getElementById('part-label').textContent = PARTS[p];
+  document.getElementById('q-meta').textContent = `Question ${cur+1}`;
+  document.getElementById('q-text').textContent = q.q;
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.o.forEach((txt, i) => {
+    const d = document.createElement('div');
+    d.className = 'option';
+    d.innerHTML = `<span class="opt-ltr">${L[i]}</span><span>${txt}</span>`;
+    d.onclick = () => pick(i, d);
+    opts.appendChild(d);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.textContent = '';
+
+  document.getElementById('btn-next').disabled = true;
+  document.getElementById('live-score').textContent = score;
+  document.getElementById('live-total').textContent = cur;
+
+  const card = document.getElementById('q-card');
+  card.style.animation = 'none';
+  void card.offsetHeight;
+  card.style.animation = 'cardIn .4s cubic-bezier(.22,.61,.36,1) both';
+}
+
+function pick(i, el) {
+  if (answered) return;
+  answered = true;
+  const correct = QS[cur].a;
+  const all = document.querySelectorAll('.option');
+  all.forEach(o => o.classList.add('locked'));
+
+  const fb = document.getElementById('feedback');
+  if (i === correct) {
+    el.classList.add('correct');
+    score++;
+    fb.className = 'feedback ok show';
+    fb.innerHTML = '✅ Correct!';
+  } else {
+    el.classList.add('wrong');
+    all[correct].classList.add('reveal');
+    fb.className = 'feedback err show';
+    fb.innerHTML = `❌ Wrong — correct answer: <strong>${L[correct]}) ${QS[cur].o[correct]}</strong>`;
+  }
+
+  document.getElementById('btn-next').disabled = false;
+  document.getElementById('live-score').textContent = score;
+  document.getElementById('live-total').textContent = cur + 1;
+}
+
+function next() {
+  if (!answered) return;
+  cur++;
+  if (cur >= QS.length) showScore();
+  else render();
+}
+
+function showScore() {
+  document.getElementById('q-card').style.display = 'none';
+  document.getElementById('nav').style.display = 'none';
+  document.getElementById('progress-wrap').style.display = 'none';
+
+  const pct = Math.round(score / 100 * 100);
+  const screen = document.getElementById('score-screen');
+  screen.style.display = 'block';
+
+  document.getElementById('final-num').textContent = score;
+  document.getElementById('s-correct').textContent = score;
+  document.getElementById('s-wrong').textContent = 100 - score;
+  document.getElementById('s-pct').textContent = pct + '%';
+
+  let trophy, msg, grade, color;
+  if (pct >= 90)      { trophy='🏆'; grade='A+ Outstanding'; msg='Exceptional mastery of RL!'; color='#7c3aed'; }
+  else if (pct >= 80) { trophy='🥇'; grade='A  Excellent';   msg='Strong understanding across all topics.'; color='#6d28d9'; }
+  else if (pct >= 70) { trophy='🥈'; grade='B  Good';        msg='Solid work — review a few areas.'; color='#8b5cf6'; }
+  else if (pct >= 60) { trophy='🥉'; grade='C  Average';     msg='Decent effort, more practice recommended.'; color='#a78bfa'; }
+  else                { trophy='📚'; grade='D  Keep Studying'; msg="Don't give up — review and try again!"; color='#c4b5fd'; }
+
+  document.getElementById('trophy').textContent = trophy;
+  document.getElementById('score-msg').textContent = msg;
+  const pill = document.getElementById('grade-pill');
+  pill.textContent = grade;
+  pill.style.background = color;
+}
+
+function restart() {
+  cur = 0; score = 0; answered = false;
+  ['q-card','nav','progress-wrap'].forEach(id => document.getElementById(id).style.display = '');
+  document.getElementById('score-screen').style.display = 'none';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
